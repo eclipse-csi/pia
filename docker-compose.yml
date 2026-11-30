@@ -62,6 +62,34 @@ services:
     volumes:
       - dtrack-data:/data
 
+  # Local Prometheus and Grafana for trying the dashboard in contrib/grafana.
+  # Grafana is provisioned with the datasource and the dashboard and needs no
+  # login; it is reachable at http://localhost:3000/d/pia-overview.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: pia-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./contrib/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - pia
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    container_name: pia-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_AUTH_DISABLE_LOGIN_FORM=true
+    volumes:
+      - ./contrib/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./contrib/grafana/pia-overview.json:/var/lib/grafana/dashboards/pia-overview.json:ro
+    depends_on:
+      - prometheus
+
 volumes:
   pia-postgres-data:
   dtrack-data:
