@@ -22,20 +22,21 @@ the last 10 minutes.
 alert rules query against the definitions in `pia/metrics.py`, so a renamed
 metric fails CI instead of leaving an empty panel or a silent alert.
 
-## Deploying it
+## Deploying the dashboard
 
-Dashboards → New → Import, paste the file, pick the Prometheus datasource. The
+Dashboards → New → Import, paste the file, pick the Prometheus datasource
+(`prometheus-infra` in production). The
 dashboard `uid` is `pia-overview`, so re-importing overwrites the existing
 dashboard rather than creating a copy.
 
 ## Deploying the alert rules
 
 1. Create and test an email contact point: Alerting → Contact points → Create.
-2. Alerting → Alert rules → "Import to Grafana-managed rules" (in the
-   "Data source-managed alert rules" section) → Prometheus YAML file. Upload
-   `alerts/pia-rules.yml`, select the Prometheus datasource and a folder of
-   its own, e.g. "PIA": the import can overwrite rules in a folder that already
-   has some.
+2. Alerting → Alert rules → More → Import alert rules. Under "Import source"
+   select "Prometheus YAML file" and upload `alerts/pia-rules.yml`. Under
+   "Select data source" pick the same Prometheus datasource the dashboard
+   uses (`prometheus-infra` in production). Choose a folder of its own, e.g.
+   "PIA": the import can overwrite rules in a folder that already has some.
 3. The Prometheus format cannot name a contact point. Open each imported
    rule → Edit, select the contact point under the notifications section, and
    save. Imported rules stay editable in the UI.
