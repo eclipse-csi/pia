@@ -6,6 +6,13 @@ provisioning mechanism (file provider, Helm sidecar ConfigMap) consumes. It
 selects the Prometheus datasource through a dashboard variable, so it needs no
 per-instance edits.
 
+The "Error log" panel in the "Upload errors" row reads the PIA pod logs from
+Loki for the dashboard's time range, so an error counted above can be followed
+to its log lines. It uses two variables: the Loki datasource, and the LogQL
+stream selector for the PIA container, which defaults to `{container="pia"}`
+and has to match how the log collector labels the pod. Set it once and save
+the dashboard with the current variable values.
+
 `tests/test_dashboard.py` checks every metric and label the dashboard queries
 against the definitions in `pia/metrics.py`, so a renamed metric fails CI
 instead of leaving an empty panel.

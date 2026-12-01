@@ -66,7 +66,8 @@ def _expressions() -> list[tuple[str, str]]:
     exprs = []
     for panel in dashboard["panels"]:
         for target in panel.get("targets", []):
-            exprs.append((panel["title"], target["expr"]))
+            if target["datasource"]["type"] == "prometheus":
+                exprs.append((panel["title"], target["expr"]))
     for var in dashboard["templating"]["list"]:
         if var["type"] == "query":
             exprs.append((f"variable {var['name']}", var["query"]["query"]))
@@ -117,7 +118,8 @@ def test_dashboard_has_no_instance_specific_fields():
     dashboard = json.loads(DASHBOARD.read_text())
     assert dashboard["uid"] == "pia-overview"
     assert "id" not in dashboard and "version" not in dashboard
-    [datasource] = [
+    datasources = [
         v for v in dashboard["templating"]["list"] if v["type"] == "datasource"
     ]
-    assert datasource["current"] == {}
+    assert {v["query"] for v in datasources} == {"prometheus", "loki"}
+    assert all(v["current"] == {} for v in datasources)

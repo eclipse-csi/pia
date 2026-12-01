@@ -84,6 +84,32 @@
           "value": "$__all"
         },
         "options": []
+      },
+      {
+        "type": "datasource",
+        "name": "logs",
+        "label": "Logs",
+        "query": "loki",
+        "regex": "",
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {},
+        "options": []
+      },
+      {
+        "type": "textbox",
+        "name": "logs_selector",
+        "label": "Log stream",
+        "description": "LogQL stream selector for the PIA pod logs, as labeled by the log collector.",
+        "query": "{container=\"pia\"}",
+        "current": {
+          "text": "{container=\"pia\"}",
+          "value": "{container=\"pia\"}"
+        },
+        "options": [],
+        "hide": 0
       }
     ]
   },
@@ -1493,7 +1519,7 @@
       "id": 28,
       "type": "stat",
       "title": "Unhandled upload errors (range)",
-      "description": "500s on POST /v1/upload/sbom that no outcome label explains, i.e. an exception PIA did not anticipate (database down, OIDC bug, ...). The one deliberate 500, dt_bad_response, is subtracted. Anything above 0 is a bug: check the logs for \"Unhandled exception\" and the X-Request-ID.",
+      "description": "500s on POST /v1/upload/sbom that no outcome label explains, i.e. an exception PIA did not anticipate (database down, OIDC bug, ...). The one deliberate 500, dt_bad_response, is subtracted. Anything above 0 is a bug: the \"Error log\" panel below shows the \"Unhandled exception\" line with its traceback and request ID.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -2299,13 +2325,56 @@
       "links": []
     },
     {
+      "id": 43,
+      "type": "logs",
+      "title": "Error log",
+      "description": "WARNING and ERROR lines from the PIA pod logs for the dashboard's time range, so a spike above can be followed to its log lines: drag over the spike to zoom and this panel narrows with it. Every line carries the request ID as its fourth field; search for it in Explore to see the whole request. Unhandled 500s log as \"Unhandled exception\" with a traceback. Set the \"Log stream\" variable to however the collector labels the PIA container.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${logs}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "${logs}"
+          },
+          "queryType": "range",
+          "expr": "${logs_selector} |~ \" - (ERROR|WARNING) - \""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "transformations": [],
+      "links": []
+    },
+    {
       "type": "row",
       "title": "External dependencies",
       "collapsed": false,
       "id": 41,
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 78,
         "w": 24,
         "h": 1
       },
@@ -2322,7 +2391,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 67,
+        "y": 79,
         "w": 8,
         "h": 8
       },
@@ -2445,7 +2514,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 67,
+        "y": 79,
         "w": 8,
         "h": 8
       },
@@ -2558,7 +2627,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 67,
+        "y": 79,
         "w": 8,
         "h": 8
       },
@@ -2681,7 +2750,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 75,
+        "y": 87,
         "w": 24,
         "h": 8
       },
@@ -2800,7 +2869,7 @@
       "id": 42,
       "gridPos": {
         "x": 0,
-        "y": 83,
+        "y": 95,
         "w": 24,
         "h": 1
       },
@@ -2817,7 +2886,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 84,
+        "y": 96,
         "w": 8,
         "h": 7
       },
@@ -2920,7 +2989,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 84,
+        "y": 96,
         "w": 8,
         "h": 7
       },
@@ -3023,7 +3092,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 84,
+        "y": 96,
         "w": 8,
         "h": 7
       },
