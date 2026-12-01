@@ -33,6 +33,8 @@ sync, so the live dashboard and this file only agree when someone makes them.
 
 ## Trying it locally
 
-The `docker compose` stack provisions Prometheus and Grafana with this
-dashboard; see "Local Testing" in the top-level README. Provisioned dashboards
-cannot be saved from the UI, so export changes as described above.
+The `docker compose` stack provisions Prometheus, Loki and Grafana with this
+dashboard; see "Local Testing" in the top-level README. Grafana Alloy
+(`contrib/alloy/config.alloy`) ships the container logs to Loki labeled
+`container="pia"`, which the default stream selector expects. Provisioned
+dashboards cannot be saved from the UI, so export changes as described above.

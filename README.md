@@ -99,7 +99,8 @@ The `docker compose` stack includes a local DependencyTrack API server, so you
 can exercise `pia sync` end to end.
 
 1. **Start the stack.** This brings up Postgres, DependencyTrack, Prometheus,
-   Grafana, and the app (which applies migrations on startup):
+   Loki with a log collector, Grafana, and the app (which applies migrations
+   on startup):
    ```shell
    docker compose up -d
    ```
@@ -120,9 +121,11 @@ can exercise `pia sync` end to end.
    Edit `projects.local.yaml` and re-run to see updates and deletions in the plan.
 
 4. **Open the dashboard** at http://localhost:3000/d/pia-overview (no login;
-   Prometheus itself is at http://localhost:9090). It is provisioned from
+   Prometheus itself is at http://localhost:9090, Loki at
+   http://localhost:3100). It is provisioned from
    `contrib/grafana/pia-overview.json`, see the README there. Panels fill as
-   the app is scraped; a few requests make them more interesting, e.g.:
+   the app is scraped, and the "Error log" panel from the app container's
+   logs; a few requests make them more interesting, e.g.:
    ```shell
    for i in $(seq 20); do
      curl -s -o /dev/null localhost:8000/livez

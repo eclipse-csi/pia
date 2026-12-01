@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 * Grafana dashboard in `contrib/grafana/`, checked against the metric
   definitions by a test, and provisioned by the local `docker compose` stack
-  together with Prometheus
+  together with Prometheus and Loki
 
 ## [0.10.0] - 2026-11-13
 

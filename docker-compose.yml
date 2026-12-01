@@ -62,9 +62,10 @@ services:
     volumes:
       - dtrack-data:/data
 
-  # Local Prometheus and Grafana for trying the dashboard in contrib/grafana.
-  # Grafana is provisioned with the datasource and the dashboard and needs no
-  # login; it is reachable at http://localhost:3000/d/pia-overview.
+  # Local Prometheus, Loki and Grafana for trying the dashboard in
+  # contrib/grafana. Grafana is provisioned with the datasources and the
+  # dashboard and needs no login; it is reachable at
+  # http://localhost:3000/d/pia-overview.
   prometheus:
     image: prom/prometheus:v3.5.0
     container_name: pia-prometheus
@@ -89,6 +90,28 @@ services:
       - ./contrib/grafana/pia-overview.json:/var/lib/grafana/dashboards/pia-overview.json:ro
     depends_on:
       - prometheus
+      - loki
+
+  # Single-binary Loki with the image's default config (filesystem storage,
+  # not persisted across `docker compose down`).
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: pia-loki
+    ports:
+      - "3100:3100"
+
+  # Ships the project's container logs to Loki, see contrib/alloy/config.alloy.
+  # Reading the Docker socket needs root and grants host-level access: a
+  # dev-only convenience.
+  alloy:
+    image: grafana/alloy:v1.10.0
+    container_name: pia-alloy
+    user: root
+    volumes:
+      - ./contrib/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
 
 volumes:
   pia-postgres-data:
