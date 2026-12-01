@@ -13,15 +13,35 @@ stream selector for the PIA container, which defaults to `{container="pia"}`
 and has to match how the log collector labels the pod. Set it once and save
 the dashboard with the current variable values.
 
-`tests/test_dashboard.py` checks every metric and label the dashboard queries
-against the definitions in `pia/metrics.py`, so a renamed metric fails CI
-instead of leaving an empty panel.
+`alerts/pia-rules.yml` holds the alert rules, in the Prometheus rule-file
+format because that is what Grafana's UI imports. `PiaUnhandledUploadErrors`
+fires when the "Unhandled upload errors" panel would show anything above 0 in
+the last 10 minutes.
+
+`tests/test_dashboard.py` checks every metric and label the dashboard and the
+alert rules query against the definitions in `pia/metrics.py`, so a renamed
+metric fails CI instead of leaving an empty panel or a silent alert.
 
 ## Deploying it
 
 Dashboards → New → Import, paste the file, pick the Prometheus datasource. The
 dashboard `uid` is `pia-overview`, so re-importing overwrites the existing
 dashboard rather than creating a copy.
+
+## Deploying the alert rules
+
+1. Create and test an email contact point: Alerting → Contact points → Create.
+2. Alerting → Alert rules → "Import to Grafana-managed rules" (in the
+   "Data source-managed alert rules" section) → Prometheus YAML file. Upload
+   `alerts/pia-rules.yml`, select the Prometheus datasource and a folder of
+   its own, e.g. "PIA": the import can overwrite rules in a folder that already
+   has some.
+3. The Prometheus format cannot name a contact point. Open each imported
+   rule → Edit, select the contact point under the notifications section, and
+   save. Imported rules stay editable in the UI.
+
+Re-importing creates new rules rather than updating the existing ones, so
+delete the old PIA folder's rules first.
 
 ## Changing it
 

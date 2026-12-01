@@ -1,7 +1,7 @@
-"""Check the Grafana dashboard against the metric definitions.
+"""Check the Grafana dashboard and alert rules against the metric definitions.
 
-Every metric and label name the dashboard queries must exist, so that a
-renamed metric fails here instead of leaving an empty panel in production.
+Every metric and label name they query must exist, so that a renamed metric
+fails here instead of leaving an empty panel or a silent alert in production.
 """
 
 import json
@@ -10,12 +10,15 @@ from pathlib import Path
 from typing import get_args
 
 import pytest
+import yaml
 from prometheus_client import REGISTRY
 from prometheus_client.metrics import MetricWrapperBase
 
 from pia import metrics
 
-DASHBOARD = Path(__file__).parents[1] / "contrib" / "grafana" / "pia-overview.json"
+GRAFANA = Path(__file__).parents[1] / "contrib" / "grafana"
+DASHBOARD = GRAFANA / "pia-overview.json"
+ALERT_RULES = GRAFANA / "alerts" / "pia-rules.yml"
 
 # A metric name, optionally followed by its label matchers.
 METRIC_REF = re.compile(r"\b((?:pia|process|python)_[a-z_]+|up)\b(?:\{([^}]*)\})?")
@@ -71,6 +74,9 @@ def _expressions() -> list[tuple[str, str]]:
     for var in dashboard["templating"]["list"]:
         if var["type"] == "query":
             exprs.append((f"variable {var['name']}", var["query"]["query"]))
+    for group in yaml.safe_load(ALERT_RULES.read_text())["groups"]:
+        for rule in group["rules"]:
+            exprs.append((f"alert {rule['alert']}", rule["expr"]))
     return exprs
 
 

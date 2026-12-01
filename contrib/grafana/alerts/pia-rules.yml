@@ -1,0 +1,28 @@
+# Grafana-managed alert rules for PIA, in the Prometheus rule-file format that
+# Grafana's UI imports (Alerting -> Alert rules -> "Import to Grafana-managed
+# rules" -> Prometheus YAML file). See README.md in the parent directory.
+groups:
+  - name: pia
+    interval: 1m
+    rules:
+      - alert: PiaUnhandledUploadErrors
+        # The "Unhandled upload errors" panel of the dashboard over a 10 minute
+        # window: 500s on the upload route minus the one deliberate 500
+        # (dt_bad_response). Anything above 0 is an exception PIA did not
+        # anticipate. `or vector(0)` keeps the subtraction defined when a side
+        # has no series yet; the trailing `> 0` makes the rule fire only on a
+        # positive result.
+        expr: >-
+          (sum(increase(pia_http_requests_total{method="POST",path="/v1/upload/sbom",status="500"}[10m])) or vector(0))
+          - (sum(increase(pia_sbom_uploads_total{outcome="dt_bad_response"}[10m])) or vector(0))
+          > 0
+        for: 0m
+        labels:
+          service: pia
+          severity: critical
+        annotations:
+          summary: "{{ $value }} unhandled upload error(s) in the last 10 minutes"
+          description: >-
+            500s on POST /v1/upload/sbom that no outcome explains. Open the
+            "Error log" panel of the PIA dashboard for the "Unhandled exception"
+            line and its request ID.

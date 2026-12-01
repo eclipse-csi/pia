@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Grafana dashboard in `contrib/grafana/`, checked against the metric
   definitions by a test, and provisioned by the local `docker compose` stack
   together with Prometheus and Loki
+* Grafana alert rule for unhandled upload errors in `contrib/grafana/alerts/`,
+  covered by the same test
 
 ## [0.10.0] - 2026-11-13
 
