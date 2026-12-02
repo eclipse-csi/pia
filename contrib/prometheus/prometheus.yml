@@ -1,0 +1,9 @@
+# Prometheus configuration for the local docker compose stack. Scrapes the app
+# every 15s; the Helm chart configures the real scrape.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: pia
+    static_configs:
+      - targets: ["pia:8000"]

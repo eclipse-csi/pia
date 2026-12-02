@@ -98,8 +98,9 @@ See [CLI section of the design doc](docs/DESIGN.md#55-cli-tool) or run with
 The `docker compose` stack includes a local DependencyTrack API server, so you
 can exercise `pia sync` end to end.
 
-1. **Start the stack.** This brings up Postgres, DependencyTrack, and the app
-   (which applies migrations on startup):
+1. **Start the stack.** This brings up Postgres, DependencyTrack, Prometheus,
+   Loki with a log collector, Grafana, and the app (which applies migrations
+   on startup):
    ```shell
    docker compose up -d
    ```
@@ -118,3 +119,18 @@ can exercise `pia sync` end to end.
 
    Drop `--dry-run` to apply, then re-run to see an empty (idempotent) plan.
    Edit `projects.local.yaml` and re-run to see updates and deletions in the plan.
+
+4. **Open the dashboard** at http://localhost:3000/d/pia-overview (no login;
+   Prometheus itself is at http://localhost:9090, Loki at
+   http://localhost:3100). It is provisioned from
+   `contrib/grafana/pia-overview.json`, see the README there. Panels fill as
+   the app is scraped, and the "Error log" panel from the app container's
+   logs; a few requests make them more interesting, e.g.:
+   ```shell
+   for i in $(seq 20); do
+     curl -s -o /dev/null localhost:8000/livez
+     curl -s -o /dev/null -X POST localhost:8000/v1/upload/sbom \
+       -H 'Authorization: Bearer not-a-token' -H 'Content-Type: application/json' -d '{}'
+     sleep 1
+   done
+   ```

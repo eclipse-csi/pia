@@ -443,6 +443,10 @@ ingress; Prometheus scrapes it cluster-internally.
 `prometheus_client` additionally exports its default `process_*` (Linux only),
 `python_gc_*`, and `python_info` collectors.
 
+A Grafana dashboard over these metrics is maintained in `contrib/grafana/`;
+`tests/test_dashboard.py` checks it against the metric definitions, and the
+local `docker compose` stack provisions it.
+
 There is deliberately no `success` value on `pia_upload_rejections_total`: the
 `_401` helper is also reached *after* authentication succeeds (when no
 DependencyTrack project matches), so a success counter on the same metric would
