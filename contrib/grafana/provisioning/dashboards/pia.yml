@@ -1,0 +1,15 @@
+# Grafana dashboard provider for the local docker compose stack. Loads every
+# JSON file in the mounted directory (see docker-compose.yml) and re-reads it
+# on change, so edits to contrib/grafana/pia-overview.json show up live.
+apiVersion: 1
+
+providers:
+  - name: pia
+    type: file
+    # The file is the source of truth: the UI refuses to save over it.
+    allowUiUpdates: false
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
