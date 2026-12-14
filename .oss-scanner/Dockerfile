@@ -6,12 +6,16 @@ FROM python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /usr/local/bin/uv
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 scanner
 
 # scanner contract: the whole checkout lives inside the image, at /src (Dockerfile.dockerignore leaves out local
 # secrets and host build output)
-COPY . /src
+COPY --chown=scanner:scanner . /src
 WORKDIR /src
+
+# everything below, and the scanner's audit, runs as an unprivileged user
+USER scanner
 
 # pia itself is not installed (that would build it from source): it is imported from /src
 ENV UV_PYTHON_DOWNLOADS=never \
