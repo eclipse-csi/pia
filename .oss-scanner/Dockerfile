@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 # scanner contract: the whole checkout lives inside the image, at /src (Dockerfile.dockerignore leaves out local
 # secrets and host build output)
+# NOSONAR docker:S6470 - the scanner needs the whole checkout; Dockerfile.dockerignore excludes secrets
 COPY --chown=scanner:scanner . /src
 WORKDIR /src
 
