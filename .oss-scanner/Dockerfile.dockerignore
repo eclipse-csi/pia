@@ -1,8 +1,8 @@
 # Used instead of the repository's .dockerignore when BuildKit builds .oss-scanner/Dockerfile.
 # The scanner needs the whole checkout, tests included: only leave out local secrets and host build output.
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
 **/.venv
 **/node_modules
 **/__pycache__
