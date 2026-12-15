@@ -1,9 +1,12 @@
 # Build environment for Anthropic's OSS Scanner (https://github.com/anthropics/oss-scanner).
 # The scanner builds this file with the repository as the build context, with network access, and then audits the
 # image offline: every dependency the code and the tests need is installed here.
-FROM python:3.14-slim
+# base images pinned by tag and digest, as in the Dockerfile, and kept up to date by Dependabot
+FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv-dist
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /usr/local/bin/uv
+FROM python:3.14.10-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
+
+COPY --from=uv-dist /uv /usr/local/bin/uv
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/* \
