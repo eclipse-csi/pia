@@ -7,7 +7,9 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /usr/local/bin/uv
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --uid 1000 scanner
+    && useradd --create-home --uid 1000 scanner \
+    # the scanner audits as root, and git refuses a repository owned by another user
+    && git config --system --add safe.directory /src
 
 # scanner contract: the whole checkout lives inside the image, at /src (Dockerfile.dockerignore leaves out local
 # secrets and host build output)
@@ -15,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY --chown=scanner:scanner . /src
 WORKDIR /src
 
-# everything below, and the scanner's audit, runs as an unprivileged user
+# the build and the tests run as an unprivileged user (the scanner audits the image as root)
 USER scanner
 
 # pia itself is not installed (that would build it from source): it is imported from /src
