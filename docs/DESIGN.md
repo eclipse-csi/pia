@@ -449,6 +449,16 @@ DependencyTrack project matches), so a success counter on the same metric would
 double-count. Use `pia_http_requests_total` as the denominator and
 `pia_sbom_uploads_total{outcome="success"}` as the success rate.
 
+**Series initialization.** At startup, `main.initialize_metrics` initializes
+every known label combination to 0: all rejection reasons, the upload route
+with its known statuses, and every outcome for every registered project and
+DependencyTrack project. This fixes an undercount of 1 per series and app
+restart in Prometheus `rate()`/`increase()`, as per [Prometheus best
+practice](https://prometheus.io/docs/practices/instrumentation/#avoid-missing-metrics).
+Dashboards should count over a range with `increase()`, which handles replaced
+pods and counter resets, rather than by subtracting a counter from its `offset`
+value.
+
 **Label cardinality.** Every label value comes from a fixed set or from a
 database row, never from unvalidated request input:
 

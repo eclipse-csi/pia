@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+* Initialize metric series to 0 at startup, fixing an undercount of 1 per
+  series and app restart in Prometheus `rate()`/`increase()`
+
 ## [0.10.0] - 2026-11-13
 
 ### Added
