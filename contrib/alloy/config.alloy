@@ -1,0 +1,54 @@
+// Grafana Alloy pipeline for the local docker compose stack: ships the
+// project's container logs to the local Loki, which feeds the "Error log"
+// panel of the dashboard in contrib/grafana. Dev only: it reads the Docker
+// socket, which grants host-level access. The Helm chart configures the real
+// collection.
+
+discovery.docker "compose" {
+  host = "unix:///var/run/docker.sock"
+
+  // Only this compose project; the project name defaults to the directory.
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=pia"]
+  }
+}
+
+discovery.relabel "compose" {
+  targets = discovery.docker.compose.targets
+
+  // "/pia" -> container="pia", the dashboard's default stream selector.
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "compose" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.compose.output
+  forward_to = [loki.process.multiline.receiver]
+}
+
+loki.process "multiline" {
+  // Join a traceback into the record that logged it, so the whole thing
+  // carries the request ID: a new record starts with the timestamp of PIA's
+  // log format or the level of uvicorn's.
+  stage.multiline {
+    firstline = "^(\\d{4}-\\d{2}-\\d{2} |[A-Z]+:\\s)"
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
